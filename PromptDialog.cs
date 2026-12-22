@@ -8,10 +8,13 @@ public class PromptDialog : Form
   bool closed;
   public string InputText {get; private set;}
 
-  public PromptDialog(string text, string title = null)
-  {
+  public PromptDialog(string text, string title = null) {
+    const string okText = "Aceptar";
+    const string cancelText = "Cancelar";
+    Font font = SystemFonts.MessageBoxFont;
+
     this.AutoScaleMode = AutoScaleMode.Dpi;
-    this.Font = SystemFonts.MessageBoxFont;
+    this.Font = font;
     this.FormBorderStyle = FormBorderStyle.FixedDialog;
     this.MaximizeBox = false;
     this.MinimizeBox = false;
@@ -41,11 +44,11 @@ public class PromptDialog : Form
     bottomPanel.Dock = DockStyle.Top;
     bottomPanel.Height = 24;
 
-    Size okTextSize = TextRenderer.MeasureText("Aceptar", SystemFonts.MessageBoxFont);
+    Size okTextSize = TextRenderer.MeasureText(okText, font);
     int okWidth = Math.Max(okTextSize.Width, 75);
     okWidth += okWidth * 30 / 100;
 
-    Size cancelTextSize = TextRenderer.MeasureText("Cancelar", SystemFonts.MessageBoxFont);
+    Size cancelTextSize = TextRenderer.MeasureText(cancelText, font);
     int cancelWidth = Math.Max(cancelTextSize.Width, 75);
     cancelWidth += cancelWidth * 30 / 100;
 
@@ -53,8 +56,8 @@ public class PromptDialog : Form
     btnOk.Dock = DockStyle.Right;
     btnOk.Padding = new Padding(0);
     btnOk.Width = okWidth;
-    btnOk.Text = "Aceptar";
-    btnOk.Click += (s, e) => Accept();
+    btnOk.Text = okText;
+    btnOk.Click += (s, e) => ResolveOk();
 
     Panel btnSeparator = new();
     btnSeparator.Dock = DockStyle.Right;
@@ -64,8 +67,8 @@ public class PromptDialog : Form
     btnCancel.Dock = DockStyle.Right;
     btnCancel.Padding = new Padding(0);
     btnCancel.Width = cancelWidth;
-    btnCancel.Text = "Cancelar";
-    btnCancel.Click += (s, e) => Cancel();
+    btnCancel.Text = cancelText;
+    btnCancel.Click += (s, e) => ResolveCancel();
 
     bottomPanel.Controls.Add(btnOk);
     bottomPanel.Controls.Add(btnSeparator);
@@ -81,15 +84,13 @@ public class PromptDialog : Form
     this.Shown += (s, e) => textBox.Focus();
   }
 
-  protected override void OnLoad(EventArgs e)
-  {
+  protected override void OnLoad(EventArgs e) {
     base.OnLoad(e);
     this.PerformLayout();
 
     int bottom = 0;
     bottom += this.Padding.Top;
-    foreach(Control control in this.Controls)
-    {
+    foreach(Control control in this.Controls) {
       if(!control.Visible) continue;
       if(control.Bottom > bottom) bottom = control.Bottom;
     }
@@ -98,8 +99,7 @@ public class PromptDialog : Form
     this.ClientSize = new Size(400, bottom);
   }
 
-  void Accept()
-  {
+  void ResolveOk() {
     if(closed) return;
     closed = true;
     InputText = textBox.Text;
@@ -107,8 +107,7 @@ public class PromptDialog : Form
     this.Close();
   }
 
-  void Cancel()
-  {
+  void ResolveCancel() {
     if(closed) return;
     closed = true;
     InputText = null;
