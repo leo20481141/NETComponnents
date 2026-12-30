@@ -18,22 +18,5 @@
         "isDefault": true
       }
     },
-    {
-      "label": "buildDebug472",
-      "command": "dotnet",
-      "type": "process",
-      "args": [
-        "build",
-        "-c",
-        "Debug472",
-        "/property:GenerateFullPaths=true",
-        "/consoleloggerparameters:NoSummary"
-      ],
-      "problemMatcher": "$msCompile",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      }
-    },
   ]
 }

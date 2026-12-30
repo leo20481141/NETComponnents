@@ -3,3 +3,6 @@ root = true
 [*]
 indent_style = space
 indent_size = 2
+
+[*.cs]
+csharp_space_after_keywords_in_control_flow_statements = false

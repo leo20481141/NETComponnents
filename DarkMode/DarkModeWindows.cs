@@ -2,8 +2,10 @@ using System;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-public static partial class DarkMode {
-  private static class DarkModeWindows {
+public static partial class DarkMode
+{
+  private static class DarkModeWindows
+  {
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(
       IntPtr hwnd,
@@ -20,15 +22,18 @@ public static partial class DarkMode {
     private const string appsLightTheme = "AppsUseLightTheme";
     private const string systemLightTheme = "SystemUsesLightTheme";
 
-    public static bool IsAppsDarkMode() {
+    public static bool IsAppsDarkMode()
+    {
       return !IsLightModeRegistryValue(appsLightTheme);
     }
 
-    public static bool IsSystemDarkMode() {
+    public static bool IsSystemDarkMode()
+    {
       return !IsLightModeRegistryValue(systemLightTheme);
     }
 
-    public static bool UseImmersiveDarkMode(IntPtr handle, bool enabled) {
+    public static bool UseImmersiveDarkMode(IntPtr handle, bool enabled)
+    {
       int useDarkMode = enabled ? 1 : 0;
 
       int result = DwmSetWindowAttribute(
@@ -38,7 +43,7 @@ public static partial class DarkMode {
         sizeof(int)
       );
 
-      if(result == 0) return true;
+      if (result == 0) return true;
       result = DwmSetWindowAttribute(
         handle,
         dwmImmersiveDarkMode_B20H1,
@@ -50,15 +55,16 @@ public static partial class DarkMode {
     }
 
 
-    private static bool IsLightModeRegistryValue(string valueName) {
+    private static bool IsLightModeRegistryValue(string valueName)
+    {
       RegistryKey key = Registry.CurrentUser.OpenSubKey(personalizeKey);
-      if(key == null) return true;
+      if (key == null) return true;
 
       object value = key.GetValue(valueName);
       key.Close();
 
-      if(value == null) return true;
-      if(value is not int) return true;
+      if (value == null) return true;
+      if (value is not int) return true;
 
       int useLightTheme = (int)value;
       return useLightTheme != 0;

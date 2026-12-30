@@ -3,24 +3,15 @@
   "configurations": [
     {
       "name": "launchDebug",
-      "type": "clr",
+      "type": "mono",
       "request": "launch",
-      "program": "${workspaceFolder}/bin/Debug/net35/${workspaceFolderBasename}.exe",
+      "program": "${workspaceFolder}/bin/Debug/net40/${workspaceFolderBasename}.exe",
       "args": [],
       "cwd": "${workspaceFolder}",
-      "stopAtEntry": false,
+      "env": {
+        "GTK_DATA_PREFIX": " "
+      },
       "preLaunchTask": "buildDebug",
-      "console": "internalConsole",
-    },
-    {
-      "name": "launchDebug472",
-      "type": "clr",
-      "request": "launch",
-      "program": "${workspaceFolder}/bin/Debug472/net472/${workspaceFolderBasename}.exe",
-      "args": [],
-      "cwd": "${workspaceFolder}",
-      "stopAtEntry": false,
-      "preLaunchTask": "buildDebug472",
       "console": "internalConsole",
     },
   ]

@@ -6,9 +6,10 @@ public class PromptDialog : Form
 {
   TextBox textBox;
   bool closed;
-  public string InputText {get; private set;}
+  public string InputText { get; private set; }
 
-  public PromptDialog(string text, string title = null) {
+  public PromptDialog(string text, string title = null)
+  {
     const string okText = "Aceptar";
     const string cancelText = "Cancelar";
     Font font = SystemFonts.MessageBoxFont;
@@ -84,31 +85,35 @@ public class PromptDialog : Form
     this.Shown += (s, e) => textBox.Focus();
   }
 
-  protected override void OnLoad(EventArgs e) {
+  protected override void OnLoad(EventArgs e)
+  {
     base.OnLoad(e);
     this.PerformLayout();
 
     int bottom = 0;
     bottom += this.Padding.Top;
-    foreach(Control control in this.Controls) {
-      if(!control.Visible) continue;
-      if(control.Bottom > bottom) bottom = control.Bottom;
+    foreach (Control control in this.Controls)
+    {
+      if (!control.Visible) continue;
+      if (control.Bottom > bottom) bottom = control.Bottom;
     }
     bottom += this.Padding.Bottom;
     this.Resize += (s, e) => this.CenterToScreen();
     this.ClientSize = new Size(400, bottom);
   }
 
-  void ResolveOk() {
-    if(closed) return;
+  void ResolveOk()
+  {
+    if (closed) return;
     closed = true;
     InputText = textBox.Text;
     this.DialogResult = DialogResult.OK;
     this.Close();
   }
 
-  void ResolveCancel() {
-    if(closed) return;
+  void ResolveCancel()
+  {
+    if (closed) return;
     closed = true;
     InputText = null;
     this.DialogResult = DialogResult.Cancel;

@@ -2,106 +2,71 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-public class TitleHeader : Panel {
-  public enum TitleAlignment {
+public class TitleHeader : Panel
+{
+  public enum TitleAlignment
+  {
     Left,
     Center,
     Right,
   }
 
-  public string Title {
+  public string Title
+  {
     get => titleLabel.Text;
     set => titleLabel.Text = value;
   }
-  public TitleAlignment TitleAlign {
+  public TitleAlignment TitleAlign
+  {
     get => titleAlign;
-    set {
+    set
+    {
       titleAlign = value;
       if(value == TitleAlignment.Left) titleLabel.TextAlign = ContentAlignment.MiddleLeft;
       if(value == TitleAlignment.Center) titleLabel.TextAlign = ContentAlignment.MiddleCenter;
       if(value == TitleAlignment.Right) titleLabel.TextAlign = ContentAlignment.MiddleRight;
     }
   }
-  public Bitmap MenuIcon {
-    get {
-      if(menuButton == null) return null;
-      if(menuButton.Controls.Count == 0) return null;
-
-      Panel iconDisplayer = (Panel)menuButton.Controls[0];
-      return (Bitmap)iconDisplayer.BackgroundImage;
-    }
-    set {
-      if(menuButton == null) SetupButton(ref menuBtnContainer, ref menuButton, false);
-      SetupIcon(menuButton, value);
-    }
+  public Bitmap MenuIcon
+  {
+    get => GetButtonsIcon(ref menuButton);
+    set => SetButtonsIcon(ref menuBtnContainer, ref menuButton, false, value);
   }
-  public Bitmap OptionsIcon {
-    get {
-      if(optionsButton == null) return null;
-      if(optionsButton.Controls.Count == 0) return null;
-
-      Panel iconDisplayer = (Panel)optionsButton.Controls[0];
-      return (Bitmap)iconDisplayer.BackgroundImage;
-    }
-    set {
-      if(optionsButton == null) SetupButton(ref optionsBtnContainer, ref optionsButton, true);
-      SetupIcon(optionsButton, value);
-    }
+  public Bitmap OptionsIcon
+  {
+    get => GetButtonsIcon(ref optionsButton);
+    set => SetButtonsIcon(ref optionsBtnContainer, ref optionsButton, true, value);
   }
-  public uint TitleSeparation {
+  public uint TitleSeparation
+  {
     get => (uint)titleSeparation;
-    set {
+    set
+    {
       titleSeparation = (int)value;
-      if(menuButton != null) menuButton.Padding = new Padding(
-        optionsOnTheLeft ? titleSeparation : 0, 0,
-        !optionsOnTheLeft ? titleSeparation : 0, 0
-      );
-      if(optionsButton != null) optionsButton.Padding = new Padding(
-        !optionsOnTheLeft ? titleSeparation : 0, 0,
-        optionsOnTheLeft ? titleSeparation : 0, 0
-      );
+      SetButtonContainerPadding(menuBtnContainer, titleSeparation, !optionsOnTheLeft);
+      SetButtonContainerPadding(optionsBtnContainer, titleSeparation, optionsOnTheLeft);
     }
   }
-  public bool OptionsOnTheLeft {
+  public bool OptionsOnTheLeft
+  {
     get => optionsOnTheLeft;
-    set {
+    set
+    {
       if(optionsOnTheLeft == value) return;
       optionsOnTheLeft = value;
-      if(menuButton == null) goto CHANGE_OPTIONS_ALIGNMENT;
-      menuBtnContainer.Dock = value ? DockStyle.Right : DockStyle.Left;
-      menuButton.Padding = new Padding(
-        optionsOnTheLeft ? titleSeparation : 0, 0,
-        !optionsOnTheLeft ? titleSeparation : 0, 0
-      );
-      CHANGE_OPTIONS_ALIGNMENT:
-      if(optionsButton == null) return;
-      optionsBtnContainer.Dock = value ? DockStyle.Left : DockStyle.Right;
-      optionsButton.Padding = new Padding(
-        !optionsOnTheLeft ? titleSeparation : 0, 0,
-        optionsOnTheLeft ? titleSeparation : 0, 0
-      );
+      DockStyle menuDock = value ? DockStyle.Right : DockStyle.Left;
+      DockStyle optionsDock = value ? DockStyle.Left : DockStyle.Right;
+      if(menuBtnContainer != null) menuBtnContainer.Dock = menuDock;
+      if(optionsBtnContainer != null) optionsBtnContainer.Dock = optionsDock;
+      SetButtonContainerPadding(menuBtnContainer, titleSeparation, !value);
+      SetButtonContainerPadding(optionsBtnContainer, titleSeparation, value);
     }
   }
 
-  public bool ToggleWithMouseDown {
+  public bool ToggleWithMouseDown
+  {
     get => toggleWithMouseDown;
-    set {
-      if(toggleWithMouseDown == value) return;
-      bool previousWithMouseDown = toggleWithMouseDown;
-      toggleWithMouseDown = value;
-      if(menuButton != null) {
-        if(previousWithMouseDown) menuButton.MouseDown -= MenuButton_Toggle;
-        if(previousWithMouseDown) menuButton.Click += MenuButton_Toggle;
-        if(!previousWithMouseDown) menuButton.Click -= MenuButton_Toggle;
-        if(!previousWithMouseDown) menuButton.MouseDown += MenuButton_Toggle;
-      }
-      if(optionsButton != null) {
-        if(previousWithMouseDown) optionsButton.MouseDown -= OptionsButton_Toggle;
-        if(previousWithMouseDown) optionsButton.Click += OptionsButton_Toggle;
-        if(!previousWithMouseDown) optionsButton.Click -= OptionsButton_Toggle;
-        if(!previousWithMouseDown) optionsButton.MouseDown += OptionsButton_Toggle;
-      }
-    }
+    set => toggleWithMouseDown = value;
   }
   public bool MenuIsOpen => menuIsOpen;
   public bool OptionsIsOpen => optionsIsOpen;
@@ -117,14 +82,15 @@ public class TitleHeader : Panel {
   public event EventHandler OptionsOpened;
   public event EventHandler OptionsClosed;
 
-  Panel menuBtnContainer;
-  Panel optionsBtnContainer;
-  Panel menuButton;
-  Panel optionsButton;
-  Label titleLabel;
   TitleAlignment titleAlign;
   int titleSeparation;
   bool optionsOnTheLeft;
+
+  TableLayoutPanel menuBtnContainer;
+  TableLayoutPanel optionsBtnContainer;
+  Panel menuButton;
+  Panel optionsButton;
+  Label titleLabel;
 
   bool toggleWithMouseDown;
   bool menuIsOpen;
@@ -133,11 +99,14 @@ public class TitleHeader : Panel {
   public TitleHeader() => SetupHeader("");
   public TitleHeader(string title) => SetupHeader(title);
 
-  void SetupHeader(string title) {
-    this.BackColor = Color.FromArgb(255, 20, 200, 255);
+  void SetupHeader(string title)
+  {
+    this.BackColor = Color.FromArgb(255, 20, 128, 240);
+    this.ForeColor = Color.FromArgb(255, 255, 255, 255);
     this.Dock = DockStyle.Top;
-    this.Height = 20;
-    this.Padding = new Padding(6, 0, 6, 0);
+    this.Font = new Font(this.Font.FontFamily, 16);
+    this.Height = 56;
+    this.Padding = new Padding(12, 0, 12, 0);
 
     titleAlign = TitleAlignment.Left;
     titleSeparation = 4;
@@ -156,118 +125,132 @@ public class TitleHeader : Panel {
     this.Controls.Add(titleLabel);
   }
 
-  void SetupButton(ref Panel container, ref Panel button, bool isOptions) {
-    if(button != null) throw new Exception("This button is already initialized.");
-    if(container != null) throw new Exception("This container is already initialized so it can't be used for this button.");
-
-    container = new Panel();
-
-    button = new Panel();
-    button.Padding = new Padding(2);
+  void SetupButton(ref TableLayoutPanel container, ref Panel button, bool isOptions, Bitmap icon)
+  {
+    if(button != null) throw new ArgumentException("This button is already initialized.");
+    if(container != null) throw new ArgumentException("This container is already initialized so it can't be used for this button.");
 
     bool onTheRight = isOptions;
     onTheRight ^= optionsOnTheLeft;
 
+    button = new Panel();
+    button.AutoSize = true;
+    button.Padding = new Padding(2);
+    button.Anchor = AnchorStyles.Left;
+
+    container = new TableLayoutPanel();
+    container.RowCount = 1;
+    container.ColumnCount = 1;
+    container.AutoSize = true;
     container.Dock = onTheRight ? DockStyle.Right : DockStyle.Left;
     container.Padding = new Padding(
       !onTheRight ? titleSeparation : 0, 0,
       onTheRight ? titleSeparation : 0, 0
     );
+    container.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+    container.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
     container.Controls.Add(button);
     this.Controls.Add(container);
+    SetupIcon(button, icon);
 
-    if(isOptions) button.Paint += OptionsButton_Paint;
-    else button.Paint += MenuButton_Paint;
+    if(!isOptions) SetupButtonEvents(
+      button,
+      MenuButton_Toggle,
+      MenuMouseDown,
+      MenuMouseUp,
+      MenuClicked
+    );
 
-    if(!isOptions) {
-      if(toggleWithMouseDown) menuButton.MouseDown += MenuButton_Toggle;
-      else menuButton.Click += MenuButton_Toggle;
-    }
-
-    if(isOptions) {
-      if(toggleWithMouseDown) optionsButton.MouseDown += OptionsButton_Toggle;
-      else optionsButton.Click += OptionsButton_Toggle;
-    }
-
-    if(!isOptions) button.MouseDown += (s, e) => RunHandler(MenuMouseDown);
-    if(!isOptions) button.MouseUp += (s, e) => RunHandler(MenuMouseUp);
-    if(!isOptions) button.Click += (s, e) => RunHandler(MenuClicked);
-
-    if(isOptions) button.MouseDown += (s, e) => RunHandler(OptionsMouseDown);
-    if(isOptions) button.MouseUp += (s, e) => RunHandler(OptionsMouseUp);
-    if(isOptions) button.Click += (s, e) => RunHandler(OptionsClicked);
+    if(isOptions) SetupButtonEvents(
+      button,
+      OptionsButton_Toggle,
+      OptionsMouseDown,
+      OptionsMouseUp,
+      OptionsClicked
+    );
   }
 
-  void SetupIcon(Panel button, Bitmap icon) {
-    button.Controls.Clear();
-    if(icon == null) {
-      this.Controls.Remove(button.Parent);
+  void SetupIcon(Panel button, Bitmap icon)
+  {
+    int parentIndex = this.Controls.IndexOf(button.Parent);
+    bool hasIcon = button.Controls.Count != 0;
+    Panel iconDisplayer;
+
+    if(icon == null)
+    {
+      if(parentIndex != -1) this.Controls.RemoveAt(parentIndex);
       return;
     }
 
-    Panel iconDisplayer = new();
-    iconDisplayer.BackgroundImage = icon;
-    iconDisplayer.Size = icon.Size;
+    if(hasIcon) iconDisplayer = (Panel)button.Controls[0];
+    else iconDisplayer = new Panel();
+
     iconDisplayer.Padding = new Padding(0);
+    iconDisplayer.Size = icon.Size;
+    iconDisplayer.BackgroundImage = icon;
+    iconDisplayer.Location = new Point(
+      button.Padding.Left,
+      button.Padding.Top
+    );
 
-    button.Controls.Add(iconDisplayer);
-    if(this.Controls.Contains(button.Parent)) return;
-    this.Controls.Add(button.Parent);
+    if(!hasIcon) button.Controls.Add(iconDisplayer);
+    if(parentIndex == -1) this.Controls.Add(button.Parent);
   }
 
-  void CenterAndAnchor(Control control) {
-    int position = control.Parent.Height / 2;
-    position -= control.Height / 2;
-    control.Location = new Point(control.Location.X, position);
-    
-    bool topAnchor = (control.Anchor & AnchorStyles.Top) != 0;
-    bool bottomAnchor = (control.Anchor & AnchorStyles.Bottom) != 0;
-    if(topAnchor) control.Anchor ^= AnchorStyles.Top;
-    if(bottomAnchor) control.Anchor ^= AnchorStyles.Bottom;
+  void SetupButtonEvents(Panel button, Action ToggleAction, EventHandler MouseDownHandler, EventHandler MouseUpHandler, EventHandler ClickHandler)
+  {
+    button.MouseDown += (s, e) =>
+    {
+      RunHandler(MouseDownHandler);
+      if(toggleWithMouseDown) ToggleAction();
+    };
+    button.MouseUp += (s, e) => RunHandler(MouseUpHandler);
+    button.Click += (s, e) =>
+    {
+      RunHandler(ClickHandler);
+      if(!ToggleWithMouseDown) ToggleAction();
+    };
   }
 
-  void MenuButton_Paint(object sender, EventArgs e) {
-    menuButton.Paint -= MenuButton_Paint;
-    CenterAndAnchor(menuButton);
-    menuButton.AutoSize = true;
-  }
-
-  void OptionsButton_Paint(object sender, EventArgs e) {
-    optionsButton.Paint -= OptionsButton_Paint;
-    CenterAndAnchor(optionsButton);
-    optionsButton.AutoSize = true;
-  }
-
-  void RunHandler(EventHandler handler) {
+  void RunHandler(EventHandler handler)
+  {
     if(handler == null) return;
     handler(this, EventArgs.Empty);
   }
 
-  void MenuButton_Toggle(object sender, EventArgs e) => MenuButton_ToggleFunction();
-  void OptionsButton_Toggle(object sender, EventArgs e) => OptionsButton_ToggleFunction();
+  void MenuButton_Toggle() => ToggleButton(ref menuIsOpen, ref MenuOpened, ref MenuClosed);
+  void OptionsButton_Toggle() => ToggleButton(ref optionsIsOpen, ref OptionsOpened, ref OptionsClosed);
 
-  void MenuButton_ToggleFunction () {
-    if(!menuIsOpen) goto OPEN_MENU;
-    else goto CLOSE_MENU;
-    OPEN_MENU:
-    RunHandler(MenuOpened);
-    menuIsOpen = true;
-    return;
-    CLOSE_MENU:
-    RunHandler(MenuClosed);
-    menuIsOpen = false;
+  void ToggleButton(ref bool isOpen, ref EventHandler Opened, ref EventHandler Closed)
+  {
+    bool savedIsOpen = isOpen;
+    isOpen = !isOpen;
+    if(savedIsOpen) RunHandler(Opened);
+    else RunHandler(Closed);
   }
 
-  void OptionsButton_ToggleFunction() {
-    if(!optionsIsOpen) goto OPEN_OPTIONS;
-    else goto CLOSE_OPTIONS;
-    OPEN_OPTIONS:
-    RunHandler(OptionsOpened);
-    optionsIsOpen = true;
-    return;
-    CLOSE_OPTIONS:
-    RunHandler(OptionsClosed);
-    optionsIsOpen = false;
+  Bitmap GetButtonsIcon(ref Panel button)
+  {
+    if(button == null) return null;
+    if(button.Controls.Count == 0) return null;
+
+    Panel iconDisplayer = (Panel)button.Controls[0];
+    return (Bitmap)iconDisplayer.BackgroundImage;
+  }
+
+  void SetButtonsIcon(ref TableLayoutPanel container, ref Panel button, bool isOptions, Bitmap icon)
+  {
+    if(button == null) SetupButton(ref container, ref button, isOptions, icon);
+    else SetupIcon(button, icon);
+  }
+
+  void SetButtonContainerPadding(TableLayoutPanel buttonContainer, int separation, bool onTheLeft)
+  {
+    if(buttonContainer == null) return;
+    buttonContainer.Padding = new Padding(
+      onTheLeft ? separation : 0, 0,
+      !onTheLeft ? separation : 0, 0
+    );
   }
 }
